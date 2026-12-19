@@ -6,6 +6,19 @@ const config = require('./env');
 let memoryServer = null;
 const globalCache = globalThis.__skillbridgeMongoose || (globalThis.__skillbridgeMongoose = { promise: null });
 
+async function connectWithSrvFallback(uri, connectOpts) {
+  try {
+    return await mongoose.connect(uri, connectOpts);
+  } catch (err) {
+    if (uri.startsWith('mongodb+srv://') && /querySrv/i.test(err.message)) {
+      const dns = require('dns');
+      dns.setServers(['8.8.8.8', '1.1.1.1']);
+      return await mongoose.connect(uri, connectOpts);
+    }
+    throw err;
+  }
+}
+
 async function connectDB(overrideUri) {
   if (mongoose.connection.readyState === 1) {
     return mongoose.connection;
@@ -34,8 +47,7 @@ async function connectDB(overrideUri) {
       // Ignore URL parse quirks for custom connection strings
     }
 
-    globalCache.promise = mongoose
-      .connect(uri, connectOpts)
+    globalCache.promise = connectWithSrvFallback(uri, connectOpts)
       .then((m) => {
         if (!config.isTest) {
           console.log('[DB] Connected to MongoDB');
