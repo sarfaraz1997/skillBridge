@@ -4,10 +4,15 @@ const mongoose = require('mongoose');
 const config = require('./env');
 
 let memoryServer = null;
+const globalCache = globalThis.__skillbridgeMongoose || (globalThis.__skillbridgeMongoose = { promise: null });
 
 async function connectDB(overrideUri) {
   if (mongoose.connection.readyState === 1) {
     return mongoose.connection;
+  }
+
+  if (globalCache.promise) {
+    return globalCache.promise;
   }
 
   mongoose.set('strictQuery', true);
@@ -15,11 +20,39 @@ async function connectDB(overrideUri) {
   const uri = overrideUri || config.mongoUri;
 
   if (uri) {
-    await mongoose.connect(uri);
-    if (!config.isTest) {
-      console.log('[DB] Connected to MongoDB');
+    const connectOpts = {
+      bufferCommands: false,
+      serverSelectionTimeoutMS: 10000,
+    };
+    // Ensure a consistent database name ('skillbridge') if URI has no database in its path
+    try {
+      const parsed = new URL(uri);
+      if (!parsed.pathname || parsed.pathname === '/') {
+        connectOpts.dbName = 'skillbridge';
+      }
+    } catch {
+      // Ignore URL parse quirks for custom connection strings
     }
-    return mongoose.connection;
+
+    globalCache.promise = mongoose
+      .connect(uri, connectOpts)
+      .then((m) => {
+        if (!config.isTest) {
+          console.log('[DB] Connected to MongoDB');
+        }
+        return m.connection;
+      })
+      .catch((err) => {
+        globalCache.promise = null;
+        throw err;
+      });
+    return globalCache.promise;
+  }
+
+  if (config.isVercel || config.isProduction) {
+    throw new Error(
+      'MONGODB_URI environment variable is required in production/Vercel deployments (e.g. a MongoDB Atlas connection string).'
+    );
   }
 
   // Fallback to embedded MongoDB via mongodb-memory-server for zero-config academic/local dev
@@ -45,6 +78,7 @@ async function connectDB(overrideUri) {
 }
 
 async function disconnectDB() {
+  globalCache.promise = null;
   if (mongoose.connection.readyState !== 0) {
     await mongoose.disconnect();
   }

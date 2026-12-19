@@ -5,22 +5,26 @@ const multer = require('multer');
 const config = require('../config/env');
 const { AppError } = require('../utils/apiResponse');
 
-fs.mkdirSync(config.uploadDir, { recursive: true });
-
 const MIME_TO_EXT = {
   'image/jpeg': '.jpg',
   'image/png': '.png',
   'image/webp': '.webp',
 };
 
-const storage = multer.diskStorage({
-  destination: (_req, _file, cb) => cb(null, config.uploadDir),
-  filename: (_req, file, cb) => {
-    const ext = MIME_TO_EXT[file.mimetype] || '.jpg';
-    const randomName = crypto.randomBytes(16).toString('hex');
-    cb(null, `avatar-${randomName}${ext}`);
-  },
-});
+const storage = config.isVercel
+  ? multer.memoryStorage()
+  : multer.diskStorage({
+      destination: (_req, _file, cb) => cb(null, config.uploadDir),
+      filename: (_req, file, cb) => {
+        const ext = MIME_TO_EXT[file.mimetype] || '.jpg';
+        const randomName = crypto.randomBytes(16).toString('hex');
+        cb(null, `avatar-${randomName}${ext}`);
+      },
+    });
+
+if (!config.isVercel) {
+  fs.mkdirSync(config.uploadDir, { recursive: true });
+}
 
 const fileFilter = (_req, file, cb) => {
   if (!config.allowedAvatarMimeTypes.includes(file.mimetype)) {

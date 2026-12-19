@@ -65,7 +65,7 @@ const userSchema = new mongoose.Schema(
     avatarUrl: {
       type: String,
       trim: true,
-      maxlength: 400,
+      maxlength: 3 * 1024 * 1024,
       default: '',
     },
     status: {

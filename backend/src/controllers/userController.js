@@ -88,14 +88,16 @@ const uploadUserAvatar = asyncHandler(async (req, res) => {
   if (!user) throw new AppError(404, 'Account not found.', 'NOT_FOUND');
 
   // Clean up previous local avatar if present
-  if (user.avatarUrl && user.avatarUrl.startsWith('/uploads/avatar-')) {
+  if (!config.isVercel && user.avatarUrl && user.avatarUrl.startsWith('/uploads/avatar-')) {
     const oldPath = path.join(config.uploadDir, path.basename(user.avatarUrl));
     if (fs.existsSync(oldPath)) {
       fs.unlinkSync(oldPath);
     }
   }
 
-  user.avatarUrl = `/uploads/${req.file.filename}`;
+  user.avatarUrl = config.isVercel
+    ? `data:${req.file.mimetype};base64,${req.file.buffer.toString('base64')}`
+    : `/uploads/${req.file.filename}`;
   await user.save();
 
   return sendSuccess(res, 200, 'Profile photo updated.', {

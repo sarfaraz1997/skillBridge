@@ -12,6 +12,11 @@ const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
 
 const app = express();
 
+// Trust Vercel / reverse proxy headers for express-rate-limit and secure cookies
+if (config.isProduction || config.isVercel) {
+  app.set('trust proxy', 1);
+}
+
 // Security HTTP headers
 app.use(
   helmet({
@@ -29,6 +34,10 @@ app.use(
   cors({
     origin: (origin, callback) => {
       if (!origin || allowedOrigins.includes(origin) || !config.isProduction) {
+        return callback(null, true);
+      }
+      // Allow Vercel deployment and preview domains when running on Vercel
+      if (config.isVercel && origin.endsWith('.vercel.app')) {
         return callback(null, true);
       }
       return callback(new Error('Origin not allowed by CORS'));
@@ -53,16 +62,18 @@ app.use((req, _res, next) => {
   next();
 });
 
-// Safe static serving for validated avatar uploads
-app.use('/uploads', express.static(config.uploadDir, { maxAge: '7d' }));
+// Safe static serving for validated avatar uploads (local/self-hosted mode)
+if (!config.isVercel) {
+  app.use('/uploads', express.static(config.uploadDir, { maxAge: '7d' }));
+}
 
 // Versioned REST API (SRS 5.4) + /api alias (SRS 8.2)
 app.use('/api/v1', apiRateLimiter, apiRoutes);
 app.use('/api', apiRateLimiter, apiRoutes);
 
-// Serve built frontend in production if present
+// Serve built frontend in self-hosted production mode (Vercel CDN handles static files directly)
 const frontendDist = path.resolve(__dirname, '../../frontend/dist');
-if (config.isProduction) {
+if (config.isProduction && !config.isVercel) {
   app.use(express.static(frontendDist));
   app.get('*', (req, res, next) => {
     if (req.path.startsWith('/api')) return next();
