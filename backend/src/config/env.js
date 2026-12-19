@@ -22,7 +22,7 @@ const config = {
   isTest: nodeEnv === 'test',
   port: parseInt(process.env.PORT, 10) || 5000,
   clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
-  mongoUri: process.env.MONGODB_URI || 'mongodb+srv://sa236210_db_user:exyr0pNE9Aw0JTDP@cluster0.itym8ex.mongodb.net/',
+  mongoUri: process.env.MONGODB_URI || '',
   usePersistentMemoryDb: process.env.USE_PERSISTENT_MEMORY_DB !== 'false',
   jwtSecret,
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '1d',
