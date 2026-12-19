@@ -1,0 +1,61 @@
+:root {
+  /* Color Palette - Warm Academic Indigo & Neutral Canvas */
+  --color-bg: #f6f7fb;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #f1f3f9;
+  --color-border: #e2e6f0;
+  --color-border-strong: #cbd2e1;
+
+  --color-text: #161d2e;
+  --color-text-secondary: #4a5568;
+  --color-text-muted: #64748b;
+
+  --color-primary: #3f38b6;
+  --color-primary-hover: #312a96;
+  --color-primary-soft: #eeedfd;
+  --color-primary-border: #c9c6f8;
+
+  --color-teal: #0f766e;
+  --color-teal-soft: #e6f6f4;
+  --color-teal-border: #99d9d2;
+
+  --color-amber: #a15c07;
+  --color-amber-soft: #fef6e6;
+  --color-amber-border: #f3d293;
+
+  --color-rose: #be123c;
+  --color-rose-hover: #9f1239;
+  --color-rose-soft: #fff1f3;
+  --color-rose-border: #fecdd6;
+
+  --color-slate-soft: #eef2f6;
+  --color-slate-text: #334155;
+
+  /* Typography */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, sans-serif;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 0.95rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.35rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.25rem;
+  --text-4xl: 2.75rem;
+
+  /* Spacing & Radii */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-full: 9999px;
+
+  /* Shadows */
+  --shadow-xs: 0 1px 2px rgba(22, 29, 46, 0.05);
+  --shadow-sm: 0 2px 8px rgba(22, 29, 46, 0.06);
+  --shadow-md: 0 10px 28px rgba(22, 29, 46, 0.08);
+  --shadow-lg: 0 20px 50px rgba(22, 29, 46, 0.14);
+
+  /* Layout */
+  --container-max: 1180px;
+  --navbar-height: 68px;
+}
